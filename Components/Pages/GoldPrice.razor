@@ -1,0 +1,55 @@
+﻿@page "/goldprice"
+@using SharedData.Services
+
+<h3>Gold Price in India</h3>
+
+<button class="btn btn-warning" @onclick="FetchPrice">Get Current Gold Price</button>
+
+@if (!string.IsNullOrEmpty(Message))
+{
+    <p><strong>@Message</strong></p>
+}
+
+@if (PricePerOunce > 0)
+{
+    <p>💰 Gold Price (per ounce): <span style="color:darkgoldenrod">₹@PricePerOunce:N2</span></p>
+    <p>🥇 Gold Price (per gram): <span style="color:darkgreen">₹@PricePerGram:N2</span></p>
+    <p>📅 API Date: @ApiDate</p>
+    <p>🕒 API Time: @ApiTime</p>
+    <p>🖥 Local Time: @DateTime.Now.ToString("dd-MM-yyyy HH:mm:ss")</p>
+}
+
+@code {
+
+    [Inject]
+    public GoldPriceService goldPriceService { get; set; }
+    double PricePerOunce = 0;
+    double PricePerGram = 0;
+    string ApiDate = "";
+    string ApiTime = "";
+    string Message = "";
+
+    private async Task FetchPrice()
+    {
+        try
+        {
+            var data = await goldPriceService.GetGoldPriceAsync();
+            if (data != null)
+            {
+                PricePerOunce = data.Price;
+                PricePerGram = PricePerOunce / 31.1034768;
+                ApiDate = data.Date;
+                ApiTime = data.Time;
+                Message = "";
+            }
+            else
+            {
+                Message = "Failed to fetch gold price.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Message = $"Error: {ex.Message}";
+        }
+    }
+}
